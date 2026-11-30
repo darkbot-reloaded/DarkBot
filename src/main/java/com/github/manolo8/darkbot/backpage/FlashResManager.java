@@ -23,6 +23,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IllformedLocaleException;
 import java.util.Locale;
 import java.util.Map;
@@ -42,6 +43,7 @@ import java.util.stream.Collectors;
 public class FlashResManager implements Task, GameResourcesAPI {
     private static final Path MINIMAPS_PATH = OSUtil.getDataPath("Images", "minimaps");
     private static final String URL = "https://darkorbit-22.bpsecure.com/spacemap/templates/{lang}/flashres.xml";
+    private static final String ITEMS_URL = "https://darkorbit-22.bpsecure.com/spacemap/templates/{lang}/resource_items.xml";
 
     private final Main main;
     private final Queue<Runnable> tasksQueue = new ConcurrentLinkedQueue<>();
@@ -133,11 +135,13 @@ public class FlashResManager implements Task, GameResourcesAPI {
                 || currLang.equals("ERROR")) return;
 
         try {
-            Element root = Http.create(URL.replace("{lang}", currLang))
-                    .consumeInputStream(inputStream -> XmlUtils.parse(inputStream).getDocumentElement());
-
-            ALL_TRANSLATIONS = XmlHelper.stream(root.getElementsByTagName("item")).collect(Collectors.toMap(
-                    i -> i.getAttributes().getNamedItem("name").getNodeValue(), Node::getTextContent, (a, b) -> a));
+            Map<String, String> translations = readTranslations(URL, currLang);
+            try {
+                readTranslations(ITEMS_URL, currLang).forEach(translations::putIfAbsent);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            ALL_TRANSLATIONS = translations;
 
             // TODO: store in an efficient way to reverse-translate
             lang = currLang;
@@ -153,6 +157,18 @@ public class FlashResManager implements Task, GameResourcesAPI {
             e.printStackTrace();
             lang = null;
         }
+    }
+
+    private static Map<String, String> readTranslations(String url, String lang) throws Exception {
+        Element root = Http.create(url.replace("{lang}", lang))
+                .consumeInputStream(inputStream -> XmlUtils.parse(inputStream).getDocumentElement());
+
+        return XmlHelper.stream(root.getElementsByTagName("item")).collect(Collectors.toMap(
+                i -> i.getAttributes().getNamedItem("name").getNodeValue(),
+                Node::getTextContent,
+                (a, b) -> a,
+                HashMap::new
+        ));
     }
 
     private void loadMinimapIds() {
