@@ -14,6 +14,7 @@ import eu.darkbot.api.FlashBridge;
 import eu.darkbot.api.config.ConfigSetting;
 import eu.darkbot.api.game.other.Locatable;
 import eu.darkbot.api.managers.ConfigAPI;
+import eu.darkbot.api.managers.OreAPI;
 import eu.darkbot.api.utils.FlashBridgeItemUseCaller;
 
 import java.util.ArrayList;
@@ -59,11 +60,16 @@ public class FlashBridgeAdapter extends GameAPIImpl<
                 Capability.DIRECT_MOVE_SHIP,
                 Capability.DIRECT_COLLECT_BOX,
                 Capability.DIRECT_CALL_METHOD,
+                Capability.DIRECT_REFINE,
                 Capability.DIRECT_USE_ITEM,
                 Capability.DIRECT_LIMIT_FPS,
                 Capability.DIRECT_POST_ACTIONS,
                 Capability.HANDLER_CLEAR_CACHE,
                 Capability.HANDLER_CLEAR_RAM,
+                Capability.HANDLER_MIN_CLIENT_SIZE,
+                Capability.HANDLER_GAME_QUALITY,
+                Capability.HANDLER_TRANSPARENCY,
+                Capability.HANDLER_VOLUME,
                 Capability.HANDLER_CPU_USAGE,
                 Capability.HANDLER_RAM_USAGE,
                 Capability.HANDLER_FLASH_PATH,
@@ -157,9 +163,7 @@ public class FlashBridgeAdapter extends GameAPIImpl<
 
         @Override
         public boolean callMethodAsync(int index, long... arguments) {
-            long sm = botInstaller.screenManagerAddress.get();
-            if (sm != 0) FlashBridge.setScreenManager(sm);
-            return FlashBridge.callMethodAsync(index, arguments);
+            return FlashBridge.callMethodAsync(botInstaller.screenManagerAddress.get(), index, arguments);
         }
 
         @Override
@@ -189,16 +193,12 @@ public class FlashBridgeAdapter extends GameAPIImpl<
 
         @Override
         public long callMethod(int index, long... arguments) {
-            long sm = botInstaller.screenManagerAddress.get();
-            if (sm != 0) FlashBridge.setScreenManager(sm);
-            return FlashBridge.callMethodSync(index, arguments);
+            return FlashBridge.callMethodSync(botInstaller.screenManagerAddress.get(), index, arguments);
         }
 
         @Override
         public int checkMethodSignature(long obj, int methodIdx, boolean includeMethodName, String signature) {
-            long sm = botInstaller.screenManagerAddress.get();
-            if (sm != 0) FlashBridge.setScreenManager(sm);
-            return FlashBridge.checkMethodSignature(obj, methodIdx, includeMethodName, signature);
+            return FlashBridge.checkMethodSignature(botInstaller.screenManagerAddress.get(), obj, methodIdx, includeMethodName, signature);
         }
 
         @Override
@@ -206,5 +206,9 @@ public class FlashBridgeAdapter extends GameAPIImpl<
             FlashBridge.setMaxFps(maxFps);
         }
 
+        @Override
+        public void refine(long refineUtilAddress, OreAPI.Ore oreType, int amount) {
+            FlashBridge.refine(refineUtilAddress, oreType.getId(), amount);
+        }
     }
 }

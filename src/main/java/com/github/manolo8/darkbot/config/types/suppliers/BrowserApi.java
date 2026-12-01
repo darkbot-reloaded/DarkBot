@@ -23,7 +23,7 @@ public enum BrowserApi {
     BACKPAGE_ONLY(BackpageAdapter.class),
     NO_OP_API(NoopAPIAdapter.class),
     DARK_MEM_API(DarkMemAdapter.class),
-    FLASH_BRIDGE(FlashBridgeAdapter .class);
+    FLASH_BRIDGE(FlashBridgeAdapter.class);
 
     public final Class<? extends IDarkBotAPI> clazz;
 

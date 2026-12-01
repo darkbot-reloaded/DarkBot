@@ -69,9 +69,9 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
 
     @Override
     public native long lastInternetReadTime(); // GetTickCount64 of last HTTP read
-    public native void setQuality(int quality);
-    public native void setTransparency(int transparency); // 0 - 100
-    public native void setVolume(int volume);             // 0 - 100
+    @Override public native void setQuality(int quality);
+    @Override public native void setTransparency(int transparency); // 0 - 100
+    @Override public native void setVolume(int volume);             // 0 - 100
 
     /**
      * The whole proxy API: route Flash's game sockets through the local relay
@@ -90,7 +90,6 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     @Override public native void emptyWorkingSet();
     @Override public native void clearCache(String pattern);
     public static native void setMaxFps(int fps);
-    public static native void setScreenManager(long screenManager);
 
     // ═══════════════════════════════════════════════════════════
     // Memory read
@@ -131,21 +130,19 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     public native long[] queryLong(long value, int maxSize);
     public native long[] queryBytes(byte[] pattern, int maxSize);
 
-    // Single-shot MainApplication scan. Validates natively over every match, so
-    // it does not return the stale copies that OCX reuse leaves behind.
-
-
     // ═══════════════════════════════════════════════════════════
     // AVM2 method calling (auto-hooks on first use via screenManager)
     // ═══════════════════════════════════════════════════════════
 
-    public static native long    callMethodSync(int methodIdx, long... args);
-    public static native boolean callMethodAsync(int methodIdx, long... args);
+    // The screenManager goes with every call that can carry it: the DLL has no
+    // other source for it, and installs its frame hook from it.
+    public static native long    callMethodSync(long screenManager, int methodIdx, long... args);
+    public static native boolean callMethodAsync(long screenManager, int methodIdx, long... args);
     public static native void    moveShip(long screenManager, long x, long y, long collectableAdr);
     public static native void    collectBox(long screenManager, long x, long y, long boxAddress);
     public static native void    refine(long refineUtilAddress, int oreId, int amount);
     public static native boolean sendNotification(long screenManager, String notification, long... args);
-    public static native int     checkMethodSignature(long obj, int methodIdx, boolean includeMethodName, String signature);
+    public static native int     checkMethodSignature(long screenManager, long obj, int methodIdx, boolean includeMethodName, String signature);
     public static native void    printScriptObject(long obj, boolean verbose);
     public static void           printScriptObject(long obj) { printScriptObject(obj, false); }
 
