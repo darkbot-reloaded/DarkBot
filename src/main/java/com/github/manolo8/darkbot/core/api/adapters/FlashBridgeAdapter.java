@@ -77,6 +77,7 @@ public class FlashBridgeAdapter extends GameAPIImpl<
 
         this.itemUseCaller = itemUseCaller;
 
+        // 10 seconds after each reload
         botInstaller.invalid.add(v -> clearRamTimer.activate(10_000));
 
         // Same wiring as KekkaPlayerAdapter, so the existing BLOCK_PATTERNS config drives both backends identically.

@@ -11,7 +11,7 @@ import eu.darkbot.util.Timer;
 import static com.github.manolo8.darkbot.Main.API;
 
 /**
- * Item use caller for FlashBridge — uses AVM2 method calls through the enterFrame hook.
+ * Item use caller for FlashBridge - uses AVM2 method calls through the enterFrame hook.
  * Finds the MenuActionRequest class closure in memory, constructs an instance,
  * sets the item ID string, and calls connectionManager.sendRequest().
  */
@@ -58,10 +58,10 @@ public class FlashBridgeItemUseCaller {
                         && (API.readLong(v + 72) == 0 || API.readInt(v + 72) != 3));
 
         if (closure != 0) {
-            // Store the closure — C++ will call construct() each time useItem is called
+            // Store the closure - C++ will call construct() each time useItem is called
             useItemCommand = closure;
         } else if (nextKeyClick.tryActivate()) {
-            // Not found yet — click current formation to trigger class loading
+            // Not found yet - click current formation to trigger class loading
             API.keyClick(heroItems.getKeyBind(hero.getFormation()));
         }
 

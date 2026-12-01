@@ -7,18 +7,17 @@ import com.github.manolo8.darkbot.utils.LibUtils;
  * Native DLL bridge for Flash Player hosting, memory access, AVM2 method calling, and input.
  * All Win32/COM/ActiveX, Flash hosting, and hook management is handled in FlashBridge.dll.
  *
- * This is KekkaPlayer alternative - with added proxy support
+ * An alternative to KekkaPlayer with the same role and nearly the same API.
  */
 public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Memory, GameAPI.Interaction, API.Singleton {
 
     static { LibUtils.loadLibrary("FlashBridge"); }
 
-    // ═══════════════════════════════════════════════════════════
     // Window lifecycle
-    // ═══════════════════════════════════════════════════════════
 
-    public static native void setLoginData(String url, String sid, String preloader, String flashVars);
-    public static native void setOcxPath(String path);
+    @Override public native void setData(String url, String sid, String preloader, String vars);
+    /** The bot's own Flash OCX, set before the window is created. */
+    @Override public native void setFlashOcxPath(String path);
     public native void createWindow();
     /** Reload <b>with</b> a fake daily login. KekkaPlayer's {@code reload}. */
     public native void reload();
@@ -42,20 +41,9 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     @Override public native void setUserInput(boolean enableInput);
     public native void setMinimized(boolean minimized);
 
-    @Override
-    public void setData(String url, String sid, String preloader, String vars) {
-        setLoginData(url, sid, preloader, vars);
-    }
-
-    /** Called by GameAPIImpl (HANDLER_FLASH_PATH) with the bot's own Flash OCX, before the window is created. */
-    @Override
-    public void setFlashOcxPath(String path) {
-        setOcxPath(path);
-    }
-
     /**
      * Match URLs by regex and replace or block them. Pairs of
-     * {@code [regex, filePath, regex, filePath, ...]} — an empty filePath blocks
+     * {@code [regex, filePath, regex, filePath, ...]} - an empty filePath blocks
      * the request, a non-empty one serves that file's bytes as the response body.
      */
     public native void setBlockingPatterns(String... blockingEntryPatterns);
@@ -76,9 +64,7 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     @Override
     public native void setLocalProxy(int port);
 
-    // ═══════════════════════════════════════════════════════════
     // State & diagnostics
-    // ═══════════════════════════════════════════════════════════
 
     @Override public native boolean isValid();
     @Override public native long getMemoryUsage();
@@ -87,9 +73,7 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     @Override public native void clearCache(String pattern);
     public static native void setMaxFps(int fps);
 
-    // ═══════════════════════════════════════════════════════════
     // Memory read
-    // ═══════════════════════════════════════════════════════════
 
     public native int     readInt(long address);
     public native long    readLong(long address);
@@ -97,15 +81,11 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     public native boolean readBoolean(long address);
     public native byte[]  readBytes(long address, int length);
 
-    public void readBytes(long address, byte[] buff, int length) {
-        byte[] data = readBytes(address, length);
-        if (data != null && buff != null)
-            System.arraycopy(data, 0, buff, 0, Math.min(data.length, buff.length));
-    }
+    // Not a native overload of readBytes: JNI would bind both to one function.
+    public void readBytes(long address, byte[] buff, int length) { readBytesInto(address, buff, length); }
+    private native void readBytesInto(long address, byte[] buff, int length);
 
-    // ═══════════════════════════════════════════════════════════
     // Memory write
-    // ═══════════════════════════════════════════════════════════
 
     public native void writeInt(long address, int value);
     public native void writeLong(long address, long value);
@@ -118,17 +98,13 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     public void replaceDouble(long a, double o, double n) { if (Double.compare(readDouble(a), o) == 0) writeDouble(a, n); }
     public void replaceBoolean(long a, boolean o, boolean n) { if (readBoolean(a) == o) writeBoolean(a, n); }
 
-    // ═══════════════════════════════════════════════════════════
     // Memory pattern scanning
-    // ═══════════════════════════════════════════════════════════
 
     public native long[] queryInt(int value, int maxSize);
     public native long[] queryLong(long value, int maxSize);
     public native long[] queryBytes(byte[] pattern, int maxSize);
 
-    // ═══════════════════════════════════════════════════════════
     // AVM2 method calling (auto-hooks on first use via screenManager)
-    // ═══════════════════════════════════════════════════════════
 
     // The screenManager goes with every call that can carry it: the DLL has no
     // other source for it, and installs its frame hook from it.
@@ -148,15 +124,7 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     }
     private static native boolean nativeUseItem(long connectionManager, long closureAddr, String itemId);
 
-    // ═══════════════════════════════════════════════════════════
-    // AVM2 string creation
-    // ═══════════════════════════════════════════════════════════
-
-    public static native long createString(String value);
-
-    // ═══════════════════════════════════════════════════════════
     // Input
-    // ═══════════════════════════════════════════════════════════
 
     public static native void sendMouseClick(int x, int y);
     public static native void sendMouseMove(int x, int y);
@@ -165,9 +133,7 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     public static native void sendKeyClick(int keyCode);
     public native void sendText(String text);
 
-    // ═══════════════════════════════════════════════════════════
     // Batched input (NativeAction encoded longs)
-    // ═══════════════════════════════════════════════════════════
 
     public static native void postActions(long... actions);
     public static native void pasteText(String text, long... actions);
