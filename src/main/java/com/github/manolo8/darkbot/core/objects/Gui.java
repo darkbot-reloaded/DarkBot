@@ -125,24 +125,33 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
         });
     }
 
+    /**
+     * @return true only if the window is already in the desired state & the animation finished,
+     * false if the toggle action was just executed (it hasn't finished yet)
+     */
     public boolean show(boolean value) {
+        boolean[] acted = {false};
         // Deferred (not dropped) when another feature is using the ui, retried by tick()
         if (!UiLockManager.run(UiLockManager.Action.VISIBILITY, this, value ? 1 : 0,
-                () -> showInternal(value))) return false;
-        return value == visible && isAnimationDone();
+                () -> acted[0] = showInternal(value))) return false;
+        return !acted[0] && value == visible && isAnimationDone();
     }
 
-    private void showInternal(boolean value) {
-        if (trySetShowing(value)) {
-            // visibility state != value
-            if (minimizable && toggleVisibility())
-                return;
-            // closable windows can only be closed, but for now we are going to redirect to legacyToggle
-            if (!value && closable && close())
-                return;
+    /**
+     * @return whether an action was taken to change the visibility status
+     */
+    private boolean showInternal(boolean value) {
+        if (!trySetShowing(value)) return false; // visibility state == value or still animating
 
-            legacyToggle(value);
-        }
+        // visibility state != value
+        if (minimizable && toggleVisibility())
+            return true;
+        // closable windows can only be closed, but for now we are going to redirect to legacyToggle
+        if (!value && closable && close())
+            return true;
+
+        legacyToggle(value);
+        return true;
     }
 
     // without checking #isAnimationDone()
