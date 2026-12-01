@@ -104,7 +104,6 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
 
     @Override
     public void click(int plusX, int plusY) {
-        // Coordinates are resolved when the click runs, and dropped if the window is gone by then
         UiLockManager.run(UiLockManager.Action.CLICK, () -> {
             if (visible) API.mouseClick(x + plusX, y + plusY);
         });
@@ -126,13 +125,10 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
 
     /**
      * @return true only if the window is already in the desired state & the animation finished,
-     * false if a toggle was needed (it may still be animating) or if another feature is using
-     * the ui (nothing is toggled, retry on a later tick)
+     * false if a toggle was needed (it may still be animating) or another feature owns the ui
      */
     public boolean show(boolean value) {
-        // Nothing to do: don't take the ui lock just to confirm the current state
         if (value == visible && isAnimationDone()) return true;
-        // Another feature is acting on the ui: skip the toggle, the caller retries on a later tick
         if (!UiLockManager.tryAcquire(UiLockManager.Action.VISIBILITY)) return false;
         showInternal(value);
         return false;
@@ -180,9 +176,7 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
 
     /**
      * @param value Desired visibility status
-     * @return If action should be taken to change the visibility status. False when the window
-     * is already in that state or its animation hasn't finished yet. Features go through
-     * {@link #show(boolean)}, which also serializes the toggle with other features.
+     * @return If action should be taken to change the visibility status
      */
     public boolean trySetShowing(boolean value) {
         if (value != visible && isAnimationDone()) {

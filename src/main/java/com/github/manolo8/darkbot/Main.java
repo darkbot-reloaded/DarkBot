@@ -455,7 +455,6 @@ public class Main extends Thread implements PluginListener, BotAPI {
 
     public void addTask(Runnable task) {
         synchronized (Main.UPDATE_LOCKER) {
-            // Tasks scheduled from inside a feature keep acting as that feature when run
             Object feature = uiLockManager.getCurrentFeature();
             this.tasks.add(feature == null ? task : () -> {
                 try (UiLockManager.Scope ignored = uiLockManager.enterFeature(feature)) {
