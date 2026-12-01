@@ -104,37 +104,51 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
 
     @Override
     public void click(int plusX, int plusY) {
-        API.mouseClick(x + plusX, y + plusY);
+        // Coordinates are resolved when the click runs, and dropped if the window is gone by then
+        UiLockManager.run(UiLockManager.Action.CLICK, () -> {
+            if (visible) API.mouseClick(x + plusX, y + plusY);
+        });
     }
 
     @Override
     public void hover(int plusX, int plusY) {
-        API.mouseMove(x + plusX, y + plusY);
+        if (visible) API.mouseMove(x + plusX, y + plusY);
     }
 
     public void moveWindow(int newX, int newY) {
-        API.mouseDown(x + 50, y + 10);
-        API.mouseMove(newX + 50, newY + 10);
-        API.mouseUp(newX + 50, newY + 10);
+        UiLockManager.run(UiLockManager.Action.CLICK, () -> {
+            if (!visible) return;
+            API.mouseDown(x + 50, y + 10);
+            API.mouseMove(newX + 50, newY + 10);
+            API.mouseUp(newX + 50, newY + 10);
+        });
     }
 
     /**
      * @return true only if the window is already in the desired state & the animation finished,
-     * false if a toggle was needed (it may still be animating)
+     * false if a toggle was needed (it may still be animating) or if another feature is using
+     * the ui (nothing is toggled, retry on a later tick)
      */
     public boolean show(boolean value) {
-        if (trySetShowing(value)) {
-            // visibility state != value
-            if (minimizable && toggleVisibility())
-                return false;
-            // closable windows can only be closed, but for now we are going to redirect to legacyToggle
-            if (!value && closable && close())
-                return false;
+        // Nothing to do: don't take the ui lock just to confirm the current state
+        if (value == visible && isAnimationDone()) return true;
+        // Another feature is acting on the ui: skip the toggle, the caller retries on a later tick
+        if (!UiLockManager.tryAcquire(UiLockManager.Action.VISIBILITY)) return false;
+        showInternal(value);
+        return false;
+    }
 
-            legacyToggle(value);
-            return false;
-        }
-        return value == visible && isAnimationDone();
+    private void showInternal(boolean value) {
+        if (!trySetShowing(value)) return; // visibility state == value or still animating
+
+        // visibility state != value
+        if (minimizable && toggleVisibility())
+            return;
+        // closable windows can only be closed, but for now we are going to redirect to legacyToggle
+        if (!value && closable && close())
+            return;
+
+        legacyToggle(value);
     }
 
     // without checking #isAnimationDone()
@@ -167,12 +181,11 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
     /**
      * @param value Desired visibility status
      * @return If action should be taken to change the visibility status. False when the window
-     * is already in that state, or when another feature is still toggling this window (retry on
-     * a later tick).
+     * is already in that state or its animation hasn't finished yet. Features go through
+     * {@link #show(boolean)}, which also serializes the toggle with other features.
      */
     public boolean trySetShowing(boolean value) {
         if (value != visible && isAnimationDone()) {
-            if (!UiLockManager.tryClaim(this, animationTime())) return false;
             time = System.currentTimeMillis();
             return true;
         }
