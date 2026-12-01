@@ -35,9 +35,7 @@ public class FlashBridgeItemUseCaller {
 
     public boolean useItem(Item item) {
         if (!checkUsable()) return false;
-        if (item.getId() == null || item.getId().isEmpty()) return false;
-
-        return FlashBridge.useItem(connectionManager, item.getId(), 19, useItemCommand);
+        return FlashBridge.useItem(connectionManager, useItemCommand, item.getId());
     }
 
     public boolean checkUsable() {

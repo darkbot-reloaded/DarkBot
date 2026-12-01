@@ -3,9 +3,6 @@ package eu.darkbot.api;
 import com.github.manolo8.darkbot.core.api.GameAPI;
 import com.github.manolo8.darkbot.utils.LibUtils;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 /**
  * Native DLL bridge for Flash Player hosting, memory access, AVM2 method calling, and input.
  * All Win32/COM/ActiveX, Flash hosting, and hook management is handled in FlashBridge.dll.
@@ -47,14 +44,13 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
 
     @Override
     public void setData(String url, String sid, String preloader, String vars) {
-        try {
-            Path ocxPath = LibUtils.getFlashOcxPath();
-            if (ocxPath != null && Files.exists(ocxPath))
-                setOcxPath(ocxPath.toAbsolutePath().toString());
-        } catch (Exception e) {
-            System.err.println("FlashBridge: Could not resolve OCX path: " + e.getMessage());
-        }
         setLoginData(url, sid, preloader, vars);
+    }
+
+    /** Called by GameAPIImpl (HANDLER_FLASH_PATH) with the bot's own Flash OCX, before the window is created. */
+    @Override
+    public void setFlashOcxPath(String path) {
+        setOcxPath(path);
     }
 
     /**
@@ -146,7 +142,7 @@ public class FlashBridge implements GameAPI.Window, GameAPI.Handler, GameAPI.Mem
     public static native void    printScriptObject(long obj, boolean verbose);
     public static void           printScriptObject(long obj) { printScriptObject(obj, false); }
 
-    public static boolean useItem(long connectionManager, String itemId, int sendRequestIdx, long closureAddr) {
+    public static boolean useItem(long connectionManager, long closureAddr, String itemId) {
         if (closureAddr == 0 || connectionManager == 0 || itemId == null || itemId.isEmpty()) return false;
         return nativeUseItem(connectionManager, closureAddr, itemId);
     }
