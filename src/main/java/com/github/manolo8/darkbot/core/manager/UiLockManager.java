@@ -37,7 +37,7 @@ public class UiLockManager implements API.Singleton {
 
     private static final long MAX_CONTINUOUS_HOLD_MILLIS = 60_000;
     private static final long YIELD_COOLDOWN_MILLIS = 60_000;
-    private static final long CONTENTION_MEMORY_MILLIS = 2_000;
+    private static final long CONTENTION_MEMORY_MILLIS = 10_000;
 
     private static UiLockManager INSTANCE;
 
