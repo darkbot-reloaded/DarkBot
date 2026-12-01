@@ -6,8 +6,6 @@ import eu.darkbot.api.API;
 import eu.darkbot.api.extensions.PluginInfo;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.LongSupplier;
-
 /**
  * Serializes game-ui actions between features (modules, behaviours & tasks). An action is skipped
  * when another feature is acting, never queued; bot-internal code doesn't take part in the lock.
@@ -33,9 +31,6 @@ public class UiLockManager implements API.Singleton {
     private static UiLockManager INSTANCE;
 
     private final ThreadLocal<Scope> scope = new ThreadLocal<>();
-
-    // Overridable in tests, so time is deterministic
-    LongSupplier clock = System::nanoTime;
 
     private long lockedUntil;
     private @Nullable Object holder;
@@ -85,7 +80,7 @@ public class UiLockManager implements API.Singleton {
         Scope current = scope.get();
         if (current == null) return true;
 
-        long now = clock.getAsLong();
+        long now = System.nanoTime();
         synchronized (this) {
             if (isLocked(now) && holder != current.feature) return false;
 
@@ -98,14 +93,14 @@ public class UiLockManager implements API.Singleton {
 
     public boolean isBusy() {
         synchronized (this) {
-            if (!isLocked(clock.getAsLong())) return false;
+            if (!isLocked(System.nanoTime())) return false;
             Scope current = scope.get();
             return current == null || current.feature != holder;
         }
     }
 
     public synchronized long getRemainingMillis() {
-        return Math.max(0, (lockedUntil - clock.getAsLong()) / 1_000_000L);
+        return Math.max(0, (lockedUntil - System.nanoTime()) / 1_000_000L);
     }
 
     public @Nullable String getHolder() {
