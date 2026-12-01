@@ -1,6 +1,7 @@
 package com.github.manolo8.darkbot.core.objects;
 
 import com.github.manolo8.darkbot.core.api.Capability;
+import com.github.manolo8.darkbot.core.manager.UiLockManager;
 import com.github.manolo8.darkbot.core.objects.swf.FlashListLong;
 import com.github.manolo8.darkbot.utils.Offsets;
 import eu.darkbot.api.API;
@@ -103,33 +104,45 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
 
     @Override
     public void click(int plusX, int plusY) {
-        API.mouseClick(x + plusX, y + plusY);
+        int clickX = x + plusX, clickY = y + plusY;
+        UiLockManager.run(UiLockManager.Action.CLICK, this, UiLockManager.tag(plusX, plusY),
+                () -> API.mouseClick(clickX, clickY));
     }
 
     @Override
     public void hover(int plusX, int plusY) {
-        API.mouseMove(x + plusX, y + plusY);
+        int moveX = x + plusX, moveY = y + plusY;
+        UiLockManager.run(UiLockManager.Action.HOVER, this, UiLockManager.tag(plusX, plusY),
+                () -> API.mouseMove(moveX, moveY));
     }
 
     public void moveWindow(int newX, int newY) {
-        API.mouseDown(x + 50, y + 10);
-        API.mouseMove(newX + 50, newY + 10);
-        API.mouseUp(newX + 50, newY + 10);
+        int startX = x + 50, startY = y + 10, endX = newX + 50, endY = newY + 10;
+        UiLockManager.run(UiLockManager.Action.CLICK, this, UiLockManager.tag(newX, newY), () -> {
+            API.mouseDown(startX, startY);
+            API.mouseMove(endX, endY);
+            API.mouseUp(endX, endY);
+        });
     }
 
     public boolean show(boolean value) {
+        // Deferred (not dropped) when another feature is using the ui, retried by tick()
+        if (!UiLockManager.run(UiLockManager.Action.VISIBILITY, this, value ? 1 : 0,
+                () -> showInternal(value))) return false;
+        return value == visible && isAnimationDone();
+    }
+
+    private void showInternal(boolean value) {
         if (trySetShowing(value)) {
             // visibility state != value
             if (minimizable && toggleVisibility())
-                return false;
+                return;
             // closable windows can only be closed, but for now we are going to redirect to legacyToggle
             if (!value && closable && close())
-                return false;
+                return;
 
             legacyToggle(value);
-            return false;
         }
-        return value == visible && isAnimationDone();
     }
 
     // without checking #isAnimationDone()

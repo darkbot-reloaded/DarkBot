@@ -7,6 +7,7 @@ import com.github.manolo8.darkbot.core.entities.Entity;
 import com.github.manolo8.darkbot.core.entities.MapNpc;
 import com.github.manolo8.darkbot.core.entities.Ship;
 import com.github.manolo8.darkbot.core.manager.MapManager;
+import com.github.manolo8.darkbot.core.manager.UiLockManager;
 import com.github.manolo8.darkbot.core.objects.slotbars.Item;
 import com.github.manolo8.darkbot.core.utils.ByteUtils;
 import com.github.manolo8.darkbot.gui.utils.PidSelector;
@@ -279,37 +280,44 @@ public class GameAPIImpl<
 
     @Override
     public void mouseMove(int x, int y) {
-        interaction.mouseMove(x, y);
+        UiLockManager.run(UiLockManager.Action.HOVER, this, UiLockManager.tag(x, y),
+                () -> interaction.mouseMove(x, y));
     }
 
     @Override
     public void mouseDown(int x, int y) {
-        interaction.mouseDown(x, y);
+        UiLockManager.run(UiLockManager.Action.CLICK, this, UiLockManager.tag(x, y),
+                () -> interaction.mouseDown(x, y));
     }
 
     @Override
     public void mouseUp(int x, int y) {
-        interaction.mouseUp(x, y);
+        UiLockManager.run(UiLockManager.Action.CLICK, this, UiLockManager.tag(x, y),
+                () -> interaction.mouseUp(x, y));
     }
 
     @Override
     public void mouseClick(int x, int y) {
-        interaction.mouseClick(x, y);
+        UiLockManager.run(UiLockManager.Action.CLICK, this, UiLockManager.tag(x, y),
+                () -> interaction.mouseClick(x, y));
     }
 
     private char lastChar;
     private final Timer keyClickTimer = Timer.get(500);
     @Override
     public void rawKeyboardClick(char btn, boolean deduplicate) {
-        if (!deduplicate || (lastChar != btn || keyClickTimer.isInactive())) {
-            interaction.keyClick(lastChar = btn);
-            keyClickTimer.activate();
-        }
+        UiLockManager.run(UiLockManager.Action.KEY, this, btn, () -> {
+            if (!deduplicate || (lastChar != btn || keyClickTimer.isInactive())) {
+                interaction.keyClick(lastChar = btn);
+                keyClickTimer.activate();
+            }
+        });
     }
 
     @Override
     public void sendText(String string) {
-        interaction.sendText(string);
+        UiLockManager.run(UiLockManager.Action.KEY, this, string.hashCode(),
+                () -> interaction.sendText(string));
     }
 
     @Override
@@ -432,12 +440,14 @@ public class GameAPIImpl<
 
     @Override
     public void setVisible(boolean visible) {
-        handler.setVisible(visible);
+        UiLockManager.run(UiLockManager.Action.VISIBILITY, this, visible ? 1 : 0,
+                () -> handler.setVisible(visible));
     }
 
     @Override
     public void setMinimized(boolean minimized) {
-        handler.setMinimized(minimized);
+        UiLockManager.run(UiLockManager.Action.VISIBILITY, this, minimized ? 1 : 0,
+                () -> handler.setMinimized(minimized));
     }
 
     @Override

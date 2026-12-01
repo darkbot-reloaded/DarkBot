@@ -372,46 +372,50 @@ public class GuiManager implements Manager, GameScreenAPI {
 
     @Override
     public void zoomIn() {
-        settingsProxy.getCharacterOf(SettingsProxy.KeyBind.ZOOM_IN)
-                .ifPresent(API::keyboardClick);
+        toggleKeyBind(SettingsProxy.KeyBind.ZOOM_IN);
     }
 
     @Override
     public void zoomOut() {
-        settingsProxy.getCharacterOf(SettingsProxy.KeyBind.ZOOM_OUT)
-                .ifPresent(API::keyboardClick);
+        toggleKeyBind(SettingsProxy.KeyBind.ZOOM_OUT);
     }
 
     @Override
     public void focusOnChat() {
-        settingsProxy.getCharacterOf(SettingsProxy.KeyBind.FOCUS_CHAT)
-                .ifPresent(API::keyboardClick);
+        toggleKeyBind(SettingsProxy.KeyBind.FOCUS_CHAT);
     }
 
     @Override
     public void toggleMonitoring() {
-        settingsProxy.getCharacterOf(SettingsProxy.KeyBind.TOGGLE_MONITORING)
-                .ifPresent(API::keyboardClick);
+        toggleKeyBind(SettingsProxy.KeyBind.TOGGLE_MONITORING);
     }
 
     @Override
     public void toggleWindows() {
-        settingsProxy.getCharacterOf(SettingsProxy.KeyBind.TOGGLE_WINDOWS)
-                .ifPresent(API::keyboardClick);
+        toggleKeyBind(SettingsProxy.KeyBind.TOGGLE_WINDOWS);
     }
 
     @Override
     public void toggleCategoryBar(boolean visible) {
-        settingsProxy.getCharacterOf(SettingsProxy.KeyBind.TOGGLE_CATEGORYBAR)
-                .filter(c -> slotBarsProxy.isCategoryBarVisible() != visible)
-                .ifPresent(API::keyboardClick);
+        UiLockManager.run(UiLockManager.Action.VISIBILITY, this,
+                SettingsProxy.KeyBind.TOGGLE_CATEGORYBAR.ordinal(),
+                () -> settingsProxy.getCharacterOf(SettingsProxy.KeyBind.TOGGLE_CATEGORYBAR)
+                        .filter(c -> slotBarsProxy.isCategoryBarVisible() != visible)
+                        .ifPresent(API::keyboardClick));
     }
 
     @Override
     public void toggleProActionBar(boolean visible) {
-        settingsProxy.getCharacterOf(SettingsProxy.KeyBind.TOGGLE_PRO_ACTION)
-                .filter(c -> slotBarsProxy.proActionBar.address != 0 && slotBarsProxy.isProActionBarVisible() != visible)
-                .ifPresent(API::keyboardClick);
+        UiLockManager.run(UiLockManager.Action.VISIBILITY, this,
+                SettingsProxy.KeyBind.TOGGLE_PRO_ACTION.ordinal(),
+                () -> settingsProxy.getCharacterOf(SettingsProxy.KeyBind.TOGGLE_PRO_ACTION)
+                        .filter(c -> slotBarsProxy.proActionBar.address != 0 && slotBarsProxy.isProActionBarVisible() != visible)
+                        .ifPresent(API::keyboardClick));
+    }
+
+    private void toggleKeyBind(SettingsProxy.KeyBind keyBind) {
+        UiLockManager.run(UiLockManager.Action.VISIBILITY, this, keyBind.ordinal(),
+                () -> settingsProxy.getCharacterOf(keyBind).ifPresent(API::keyboardClick));
     }
 
     private static class GuiCloser {
