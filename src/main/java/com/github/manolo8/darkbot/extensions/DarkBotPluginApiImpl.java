@@ -11,6 +11,7 @@ import com.github.manolo8.darkbot.core.manager.PetManager;
 import com.github.manolo8.darkbot.core.manager.RepairManager;
 import com.github.manolo8.darkbot.core.manager.StarManager;
 import com.github.manolo8.darkbot.core.manager.StatsManager;
+import com.github.manolo8.darkbot.core.manager.UiLockManager;
 import com.github.manolo8.darkbot.core.objects.facades.SlotBarsProxy;
 import com.github.manolo8.darkbot.core.utils.Drive;
 import com.github.manolo8.darkbot.core.utils.EntityList;
@@ -25,7 +26,7 @@ import eu.darkbot.impl.managers.I18n;
 public class DarkBotPluginApiImpl extends PluginApiImpl {
 
     public DarkBotPluginApiImpl(Main main) {
-        addInstance(main, main.params, StarManager.getInstance(), main.configManager);
+        addInstance(main, main.params, StarManager.getInstance(), main.configManager, UiLockManager.getInstance());
         addImplementations(
                 BackpageManager.class,
                 EntityList.class,

@@ -7,6 +7,7 @@ import com.github.manolo8.darkbot.core.entities.Entity;
 import com.github.manolo8.darkbot.core.entities.MapNpc;
 import com.github.manolo8.darkbot.core.entities.Ship;
 import com.github.manolo8.darkbot.core.manager.MapManager;
+import com.github.manolo8.darkbot.core.manager.UiLockManager;
 import com.github.manolo8.darkbot.core.objects.slotbars.Item;
 import com.github.manolo8.darkbot.core.utils.ByteUtils;
 import com.github.manolo8.darkbot.gui.utils.PidSelector;
@@ -279,6 +280,7 @@ public class GameAPIImpl<
 
     @Override
     public void mouseMove(int x, int y) {
+        if (!UiLockManager.tryAcquire(UiLockManager.Action.CLICK)) return;
         interaction.mouseMove(x, y);
     }
 
@@ -294,6 +296,7 @@ public class GameAPIImpl<
 
     @Override
     public void mouseClick(int x, int y) {
+        if (!UiLockManager.tryAcquire(UiLockManager.Action.CLICK)) return;
         interaction.mouseClick(x, y);
     }
 
