@@ -23,6 +23,7 @@ import com.github.manolo8.darkbot.core.manager.RepairManager;
 import com.github.manolo8.darkbot.core.manager.SettingsManager;
 import com.github.manolo8.darkbot.core.manager.StarManager;
 import com.github.manolo8.darkbot.core.manager.StatsManager;
+import com.github.manolo8.darkbot.core.manager.UiLockManager;
 import com.github.manolo8.darkbot.core.utils.Lazy;
 import com.github.manolo8.darkbot.extensions.DarkBotPluginApiImpl;
 import com.github.manolo8.darkbot.extensions.features.FeatureDefinition;
@@ -95,6 +96,7 @@ public class Main extends Thread implements PluginListener, BotAPI {
     public final HeroManager hero;
     public final EffectManager effectManager;
     public final GuiManager guiManager;
+    public final UiLockManager uiLockManager = UiLockManager.getInstance();
     public final StatsManager statsManager;
     public final PingManager pingManager;
     public final BackpageManager backpage;
@@ -292,7 +294,7 @@ public class Main extends Thread implements PluginListener, BotAPI {
 
     private void tickLogic(boolean running) {
         synchronized (pluginHandler) {
-            try {
+            try (UiLockManager.Scope ignored = uiLockManager.enterFeature(newModule)) {
                 if (running) newModule.onTickModule();
                 else newModule.onTickStopped();
             } catch (InvalidNativeSignature e) {
@@ -308,7 +310,7 @@ public class Main extends Thread implements PluginListener, BotAPI {
                 }
             }
             for (Behavior behaviour : behaviours) {
-                try {
+                try (UiLockManager.Scope ignored = uiLockManager.enterFeature(behaviour)) {
                     if (running) behaviour.onTickBehavior();
                     else behaviour.onStoppedBehavior();
                 } catch (InvalidNativeSignature e) {
@@ -354,6 +356,7 @@ public class Main extends Thread implements PluginListener, BotAPI {
     }
 
     private <A extends Module> A setModule(A module, boolean setConfig) {
+        if (module != this.newModule) UiLockManager.forgetFeature(this.newModule);
         if (module != null) {
             if (module instanceof Installable)
                 ((Installable) module).install(pluginAPI);
@@ -452,7 +455,12 @@ public class Main extends Thread implements PluginListener, BotAPI {
 
     public void addTask(Runnable task) {
         synchronized (Main.UPDATE_LOCKER) {
-            this.tasks.add(task);
+            Object feature = uiLockManager.getCurrentFeature();
+            this.tasks.add(feature == null ? task : () -> {
+                try (UiLockManager.Scope ignored = uiLockManager.enterFeature(feature)) {
+                    task.run();
+                }
+            });
         }
     }
 

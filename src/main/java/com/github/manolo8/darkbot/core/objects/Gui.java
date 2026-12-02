@@ -1,6 +1,7 @@
 package com.github.manolo8.darkbot.core.objects;
 
 import com.github.manolo8.darkbot.core.api.Capability;
+import com.github.manolo8.darkbot.core.manager.UiLockManager;
 import com.github.manolo8.darkbot.core.objects.swf.FlashListLong;
 import com.github.manolo8.darkbot.utils.Offsets;
 import eu.darkbot.api.API;
@@ -103,7 +104,8 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
 
     @Override
     public void click(int plusX, int plusY) {
-        API.mouseClick(x + plusX, y + plusY);
+        UiLockManager.run(UiLockManager.Action.CLICK, () ->
+            API.mouseClick(x + plusX, y + plusY));
     }
 
     @Override
@@ -112,24 +114,34 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
     }
 
     public void moveWindow(int newX, int newY) {
-        API.mouseDown(x + 50, y + 10);
-        API.mouseMove(newX + 50, newY + 10);
-        API.mouseUp(newX + 50, newY + 10);
+        UiLockManager.run(UiLockManager.Action.CLICK, () -> {
+            if (!visible) return;
+            API.mouseDown(x + 50, y + 10);
+            API.mouseMove(newX + 50, newY + 10);
+            API.mouseUp(newX + 50, newY + 10);
+        });
     }
 
+    /**
+     * @return true only if already visible & animation finished
+     */
     public boolean show(boolean value) {
-        if (trySetShowing(value)) {
-            // visibility state != value
-            if (minimizable && toggleVisibility())
-                return false;
-            // closable windows can only be closed, but for now we are going to redirect to legacyToggle
-            if (!value && closable && close())
-                return false;
+        if (value == visible && isAnimationDone()) return true;
+        if (!UiLockManager.tryAcquire(UiLockManager.Action.VISIBILITY, animationTime())) return false;
+        showInternal(value);
+        return false;
+    }
 
-            legacyToggle(value);
-            return false;
-        }
-        return value == visible && isAnimationDone();
+    private void showInternal(boolean value) {
+        if (!trySetShowing(value)) return;
+
+        if (minimizable && toggleVisibility())
+            return;
+        // closable windows can only be closed
+        if (!value && closable && close())
+            return;
+
+        legacyToggle(value);
     }
 
     // without checking #isAnimationDone()
