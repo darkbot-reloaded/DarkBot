@@ -1,9 +1,9 @@
 package eu.darkbot.api.utils;
 
 import com.github.manolo8.darkbot.core.BotInstaller;
+import com.github.manolo8.darkbot.core.api.GameAPI;
 import com.github.manolo8.darkbot.core.objects.slotbars.Item;
 import com.github.manolo8.darkbot.core.utils.ByteUtils;
-import eu.darkbot.api.KekkaPlayer;
 import eu.darkbot.api.managers.HeroAPI;
 import eu.darkbot.api.managers.HeroItemsAPI;
 import eu.darkbot.util.Timer;
@@ -11,7 +11,7 @@ import eu.darkbot.util.Timer;
 import static com.github.manolo8.darkbot.Main.API;
 
 public class ItemUseCaller {
-    private final KekkaPlayer kekkaPlayer;
+    private final GameAPI.NativePlayer player;
     private final HeroItemsAPI heroItems;
     private final HeroAPI hero;
 
@@ -19,8 +19,8 @@ public class ItemUseCaller {
 
     private long connectionManager, screenManager, useItemCommand;
 
-    public ItemUseCaller(KekkaPlayer kekkaPlayer, BotInstaller botInstaller, HeroItemsAPI heroItems, HeroAPI hero) {
-        this.kekkaPlayer = kekkaPlayer;
+    public ItemUseCaller(GameAPI.NativePlayer player, BotInstaller botInstaller, HeroItemsAPI heroItems, HeroAPI hero) {
+        this.player = player;
         this.heroItems = heroItems;
         this.hero = hero;
         botInstaller.connectionManagerAddress.add(l -> {
@@ -33,7 +33,7 @@ public class ItemUseCaller {
 
     public boolean useItem(Item item) {
         if (checkUsable()) {
-            kekkaPlayer.useItem(screenManager, item.getId(), 19, connectionManager, useItemCommand);
+            player.useItem(screenManager, item.getId(), 19, connectionManager, useItemCommand);
             return true;
         }
 
