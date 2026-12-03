@@ -15,6 +15,7 @@ import com.github.manolo8.darkbot.core.objects.facades.DispatchRetrieverProxy;
 import com.github.manolo8.darkbot.core.objects.facades.EscortProxy;
 import com.github.manolo8.darkbot.core.objects.facades.EternalBlacklightProxy;
 import com.github.manolo8.darkbot.core.objects.facades.EternalGateProxy;
+import com.github.manolo8.darkbot.core.objects.facades.FeaturesMenuMediator;
 import com.github.manolo8.darkbot.core.objects.facades.FrozenLabyrinthProxy;
 import com.github.manolo8.darkbot.core.objects.facades.GalaxyBuilderProxy;
 import com.github.manolo8.darkbot.core.objects.facades.GauntletPlutusProxy;
@@ -29,6 +30,7 @@ import com.github.manolo8.darkbot.core.objects.facades.ShipWarpProxy;
 import com.github.manolo8.darkbot.core.objects.facades.SlotBarsProxy;
 import com.github.manolo8.darkbot.core.objects.facades.SpaceMapWindowProxy;
 import com.github.manolo8.darkbot.core.objects.facades.StatsProxy;
+import com.github.manolo8.darkbot.core.objects.facades.TrinityTrialsProxy;
 import com.github.manolo8.darkbot.core.objects.facades.WorldBossOverviewProxy;
 import com.github.manolo8.darkbot.core.objects.swf.FlashMap;
 import eu.darkbot.api.PluginAPI;
@@ -66,6 +68,8 @@ public class FacadeManager implements Manager, eu.darkbot.api.API.Singleton, Npc
     public final Updatable group;
     public final Updatable groupMediator;
     public final ShipWarpProxy shipWarpProxy;
+    public final TrinityTrialsProxy trinityTrials;
+    public final FeaturesMenuMediator featuresMenu;
 
     private final Map<EventType, NpcEventProxy> npcEvents = new HashMap<>();
 
@@ -91,6 +95,8 @@ public class FacadeManager implements Manager, eu.darkbot.api.API.Singleton, Npc
         this.group          = registerProxy("GroupProxy",             Updatable.NoOp.class);
         this.groupMediator  = registerMediator("GroupSystemMediator", Updatable.NoOp.class);
         this.shipWarpProxy  = registerProxy("ship_warp",              ShipWarpProxy.class);
+        this.trinityTrials  = registerProxy("TrinityTrialsMainProxy", TrinityTrialsProxy.class);
+        this.featuresMenu   = registerMediator("FeaturesMenuMediator", FeaturesMenuMediator.class);
 
         registerProxy("dispatch", DispatchProxy.class);
         registerProxy("dispatch_retriever", DispatchRetrieverProxy.class);
