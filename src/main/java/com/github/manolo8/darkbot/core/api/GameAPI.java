@@ -164,6 +164,12 @@ public interface GameAPI {
         int checkMethodSignature(long obj, int methodIdx, boolean includeMethodName, String signature);
         long callMethodSync(int methodIdx, long... args);
         boolean callMethod(long screenManager, int methodIdx, long... args);
+        default long callMethodSyncArgs(int methodIdx, Object... args) {
+            throw new UnsupportedOperationException();
+        }
+        default boolean callMethodAsyncArgs(int methodIdx, Object... args) {
+            throw new UnsupportedOperationException();
+        }
 
         void moveShip(long screenManager, long x, long y, long collectableAdr);
         void pasteText(String text, long... actions);
@@ -193,6 +199,15 @@ public interface GameAPI {
         }
 
         default boolean callMethodAsync(int index, long... arguments) {
+            throw new UnsupportedOperationException();
+        }
+
+        // arguments[0] is the object (its address); the rest Long/Integer (raw), Double, Boolean, String (made in Flash in the same call) or null
+        default long callMethodArgs(int index, Object... arguments) {
+            throw new UnsupportedOperationException();
+        }
+
+        default boolean callMethodAsyncArgs(int index, Object... arguments) {
             throw new UnsupportedOperationException();
         }
 

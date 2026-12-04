@@ -211,6 +211,16 @@ public class KekkaPlayerAdapter extends GameAPIImpl<
         }
 
         @Override
+        public long callMethodArgs(int index, Object... arguments) {
+            return kekkaPlayer.callMethodSyncArgs(index, arguments);
+        }
+
+        @Override
+        public boolean callMethodAsyncArgs(int index, Object... arguments) {
+            return kekkaPlayer.callMethodAsyncArgs(index, arguments);
+        }
+
+        @Override
         public int checkMethodSignature(long obj, int methodIdx, boolean includeMethodName, String signature) {
             return kekkaPlayer.checkMethodSignature(obj, methodIdx, includeMethodName, signature);
         }

@@ -33,6 +33,10 @@ public class FlashBridge implements GameAPI.NativePlayer, API.Singleton {
     public native long callMethodSync(int methodIdx, long... args);
     //async
     public native boolean callMethod(long screenManager, int methodIdx, long... args);
+    // callMethodSync/callMethod with mixed arguments: args[0] the object's address, the rest
+    // Long/Integer (raw), Double, Boolean, String (made in Flash in the same call) or null
+    public native long    callMethodSyncArgs(int methodIdx, Object... args);
+    public native boolean callMethodAsyncArgs(int methodIdx, Object... args);
 
     public native void moveShip(long screenManager, long x, long y, long collectableAdr);
     public native void pasteText(String text, long... actions);

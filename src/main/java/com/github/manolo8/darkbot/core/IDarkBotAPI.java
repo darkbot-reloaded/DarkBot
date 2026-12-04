@@ -98,6 +98,9 @@ public interface IDarkBotAPI extends WindowAPI, MemoryAPI {
     long callMethod(int index, long... arguments);
     boolean callMethodChecked(boolean checkName, String signature, int index, long... arguments);
     boolean callMethodAsync(int index, long... arguments);
+    // arguments[0] is the object (its address); the rest Long/Integer (raw), Double, Boolean, String (made in Flash in the same call) or null; FlashBridge only
+    long callMethodArgs(int index, Object... arguments);
+    boolean callMethodAsyncArgs(int index, Object... arguments);
     boolean useItem(Item item);
 
     // checks if useItem() is supported and ready to use
