@@ -26,6 +26,8 @@ public class FlashBridge implements GameAPI.NativePlayer, API.Singleton {
     public native boolean useItem(long screenManager, String check, int methodIdx, long... args);
 
     public native void printScriptObject(long obj);
+    // A new AVM2 string, its address or 0. Not rooted: pass it on at once, do not keep it.
+    public static native long createString(String value);
     public native int checkMethodSignature(long obj, int methodIdx, boolean includeMethodName, String signature);
     //sync, also is called from window message loop instead from flash method like async version
     public native long callMethodSync(int methodIdx, long... args);
