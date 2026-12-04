@@ -3,6 +3,7 @@ package com.github.manolo8.darkbot.core.api.adapters;
 import com.github.manolo8.darkbot.config.Config;
 import com.github.manolo8.darkbot.core.BotInstaller;
 import com.github.manolo8.darkbot.core.api.Capability;
+import com.github.manolo8.darkbot.core.api.GameAPI;
 import com.github.manolo8.darkbot.core.api.GameAPIImpl;
 import com.github.manolo8.darkbot.core.api.Utils;
 import com.github.manolo8.darkbot.core.entities.Box;
@@ -14,6 +15,8 @@ import eu.darkbot.api.KekkaPlayer;
 import eu.darkbot.api.config.ConfigSetting;
 import eu.darkbot.api.game.other.Locatable;
 import eu.darkbot.api.managers.ConfigAPI;
+import eu.darkbot.api.managers.HeroAPI;
+import eu.darkbot.api.managers.HeroItemsAPI;
 import eu.darkbot.api.managers.OreAPI;
 import eu.darkbot.api.utils.ItemUseCaller;
 
@@ -25,25 +28,31 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 public class KekkaPlayerAdapter extends GameAPIImpl<
-        KekkaPlayer,
-        KekkaPlayer,
-        KekkaPlayer,
+        GameAPI.NativePlayer,
+        GameAPI.NativePlayer,
+        GameAPI.NativePlayer,
         ByteUtils.ExtraMemoryReader,
-        KekkaPlayer,
+        GameAPI.NativePlayer,
         KekkaPlayerAdapter.KekkaPlayerDirectInteraction> {
 
     private final ItemUseCaller itemUseCaller;
     private final Consumer<Map<String, Config.BotSettings.APIConfig.PatternInfo>> listener = this::setBlockingPatterns;
 
-    public KekkaPlayerAdapter(StartupParams params, KekkaPlayerDirectInteraction di, KekkaPlayer kekkaPlayer,
-                              BotInstaller botInstaller, ItemUseCaller itemUseCaller, ConfigAPI config) {
+    public KekkaPlayerAdapter(StartupParams params, KekkaPlayer kekkaPlayer, BotInstaller botInstaller,
+                              HeroItemsAPI heroItems, HeroAPI hero, ConfigAPI config) {
+        this(params, (GameAPI.NativePlayer) kekkaPlayer, botInstaller, heroItems, hero, config);
+    }
+
+    /** The same adapter on any player with these natives. */
+    protected KekkaPlayerAdapter(StartupParams params, GameAPI.NativePlayer kekkaPlayer, BotInstaller botInstaller,
+                                 HeroItemsAPI heroItems, HeroAPI hero, ConfigAPI config) {
         super(params,
                 kekkaPlayer,
                 kekkaPlayer,
                 kekkaPlayer,
                 new ByteUtils.ExtraMemoryReader(kekkaPlayer, botInstaller),
                 kekkaPlayer,
-                di,
+                new KekkaPlayerDirectInteraction(kekkaPlayer, botInstaller),
                 Capability.LOGIN,
                 Capability.INITIALLY_SHOWN,
                 Capability.CREATE_WINDOW_THREAD,
@@ -70,7 +79,7 @@ public class KekkaPlayerAdapter extends GameAPIImpl<
                 Capability.DIRECT_CALL_METHOD,
                 Capability.DIRECT_REFINE,
                 Capability.DIRECT_USE_ITEM);
-        this.itemUseCaller = itemUseCaller;
+        this.itemUseCaller = new ItemUseCaller(kekkaPlayer, botInstaller, heroItems, hero);
 
         // 10 seconds after each reload
         botInstaller.invalid.add(v -> clearRamTimer.activate(10_000));
@@ -135,13 +144,13 @@ public class KekkaPlayerAdapter extends GameAPIImpl<
 
     public static class KekkaPlayerDirectInteraction extends NoopAPIAdapter.NoOpDirectInteraction
             implements Utils.SignatureChecker {
-        private final KekkaPlayer kekkaPlayer;
+        private final GameAPI.NativePlayer kekkaPlayer;
         private final BotInstaller botInstaller;
 
         private final Set<String> methodSignatureCache = new HashSet<>();
 
-        public KekkaPlayerDirectInteraction(KekkaPlayer KekkaPlayer, BotInstaller botInstaller) {
-            this.kekkaPlayer = KekkaPlayer;
+        public KekkaPlayerDirectInteraction(GameAPI.NativePlayer kekkaPlayer, BotInstaller botInstaller) {
+            this.kekkaPlayer = kekkaPlayer;
             this.botInstaller = botInstaller;
 
             botInstaller.invalid.add(v -> methodSignatureCache.clear());
