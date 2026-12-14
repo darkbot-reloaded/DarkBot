@@ -397,23 +397,19 @@ public class GuiManager implements Manager, GameScreenAPI {
 
     @Override
     public void toggleCategoryBar(boolean visible) {
-        UiLockManager.run(UiLockManager.Action.KEY,
-                () -> settingsProxy.getCharacterOf(SettingsProxy.KeyBind.TOGGLE_CATEGORYBAR)
-                        .filter(c -> slotBarsProxy.isCategoryBarVisible() != visible)
-                        .ifPresent(API::keyboardClick));
+        if (slotBarsProxy.isCategoryBarVisible() != visible)
+            toggleKeyBind(SettingsProxy.KeyBind.TOGGLE_CATEGORYBAR);
     }
 
     @Override
     public void toggleProActionBar(boolean visible) {
-        UiLockManager.run(UiLockManager.Action.KEY,
-                () -> settingsProxy.getCharacterOf(SettingsProxy.KeyBind.TOGGLE_PRO_ACTION)
-                        .filter(c -> slotBarsProxy.proActionBar.address != 0 && slotBarsProxy.isProActionBarVisible() != visible)
-                        .ifPresent(API::keyboardClick));
+        if (slotBarsProxy.proActionBar.address != 0 && slotBarsProxy.isProActionBarVisible() != visible)
+            toggleKeyBind(SettingsProxy.KeyBind.TOGGLE_PRO_ACTION);
     }
 
     private void toggleKeyBind(SettingsProxy.KeyBind keyBind) {
-        UiLockManager.run(UiLockManager.Action.KEY,
-                () -> settingsProxy.getCharacterOf(keyBind).ifPresent(API::keyboardClick));
+        settingsProxy.getCharacterOf(keyBind).ifPresent(key ->
+                UiLockManager.run(UiLockManager.Action.KEY, () -> API.keyboardClick(key)));
     }
 
     private static class GuiCloser {

@@ -28,7 +28,7 @@ public class OreTradeGui extends Gui implements OreAPI {
             } else click(8, 8);
             return false;
         }
-        return isAnimationDone();
+        return show == visible && isAnimationDone();
     }
 
     public enum Ore {

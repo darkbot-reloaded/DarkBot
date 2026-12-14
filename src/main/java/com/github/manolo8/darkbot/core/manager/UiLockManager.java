@@ -4,7 +4,7 @@ import eu.darkbot.api.API;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Serializes game-ui actions between features (modules, behaviours & tasks). The feature
+ * Serializes game-ui actions between modules, behaviours and their deferred actions. The feature
  * taking an action holds the ui for a minimum time; later actions are skipped, never queued.
  * A feature holding the ui continuously is forced to yield to whoever is waiting.
  */
@@ -12,6 +12,7 @@ public class UiLockManager implements API.Singleton {
 
     public enum Action {
         VISIBILITY(1000),
+        MOVE(500),
         CLICK(400),
         KEY(300);
 
@@ -41,6 +42,7 @@ public class UiLockManager implements API.Singleton {
     private long yieldedUntil;
     private long lastContention = NO_CONTENTION;
     private @Nullable Object holder;
+    private @Nullable Scope activeOperation;
     private @Nullable Object yieldedFeature;
 
     public static UiLockManager getInstance() {
@@ -76,12 +78,31 @@ public class UiLockManager implements API.Singleton {
         return current == null ? null : current.feature;
     }
 
+    public synchronized @Nullable Object getHolder() {
+        return isLocked(System.nanoTime()) ? holder : null;
+    }
+
     public boolean execute(Action action, Runnable operation) {
-        if (!acquire(action)) {
-            return false;
+        Scope current = scope.get();
+        if (current == null || current.feature == null) {
+            operation.run();
+            return true;
         }
-        operation.run();
-        return true;
+
+        Scope previous;
+        synchronized (this) {
+            if (!acquire(action)) return false;
+            previous = activeOperation;
+            activeOperation = current;
+        }
+        try {
+            operation.run();
+            return true;
+        } finally {
+            synchronized (this) {
+                activeOperation = previous;
+            }
+        }
     }
 
     public boolean acquire(Action action) {
@@ -94,9 +115,11 @@ public class UiLockManager implements API.Singleton {
             return true;
         }
 
-        long now = System.nanoTime();
         long hold = Math.max(holdMillis, action.getHoldMillis()) * 1_000_000L;
         synchronized (this) {
+            // A drag must finish even if the hold expires between mouseDown and mouseUp.
+            if (activeOperation != null) return activeOperation == current;
+            long now = System.nanoTime();
             if (yieldedFeature != null && now - yieldedUntil >= 0) {
                 yieldedFeature = null;
                 yieldedUntil = 0;
@@ -105,21 +128,25 @@ public class UiLockManager implements API.Singleton {
                 return false;
             }
 
-            if (isLocked(now)) {
-                if (holder != current.feature) {
-                    lastContention = now;
-                    return false;
-                }
-                if (now - holdStart >= MAX_CONTINUOUS_HOLD_MILLIS * 1_000_000L && recentlyContended(now)) {
-                    yieldLock(current.feature, now);
-                    return false;
-                }
-            } else {
+            boolean locked = isLocked(now);
+            if (locked && holder != current.feature) {
+                lastContention = now;
+                return false;
+            }
+
+            // The same feature may run first on every tick, just after its hold expires.
+            if (holder != current.feature || (!locked && !recentlyContended(now))) {
                 holdStart = now;
+                lastContention = NO_CONTENTION;
+            } else if (recentlyContended(now) && now - holdStart >= MAX_CONTINUOUS_HOLD_MILLIS * 1_000_000L) {
+                // Preserve the remaining animation time before another feature can act.
+                yieldedFeature = current.feature;
+                yieldedUntil = now + YIELD_COOLDOWN_MILLIS * 1_000_000L;
+                return false;
             }
 
             holder = current.feature;
-            lockedUntil = Math.max(lockedUntil, now + hold);
+            lockedUntil = locked ? Math.max(lockedUntil, now + hold) : now + hold;
             return true;
         }
     }
@@ -141,14 +168,8 @@ public class UiLockManager implements API.Singleton {
                 now - lastContention < CONTENTION_MEMORY_MILLIS * 1_000_000L;
     }
 
-    private void yieldLock(Object feature, long now) {
-        unlock();
-        yieldedFeature = feature;
-        yieldedUntil = now + YIELD_COOLDOWN_MILLIS * 1_000_000L;
-    }
-
     private boolean isLocked(long now) {
-        return holder != null && now - lockedUntil < 0;
+        return activeOperation != null || (holder != null && now - lockedUntil < 0);
     }
 
     private void unlock() {

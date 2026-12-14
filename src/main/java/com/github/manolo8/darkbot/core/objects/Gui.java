@@ -104,8 +104,7 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
 
     @Override
     public void click(int plusX, int plusY) {
-        UiLockManager.run(UiLockManager.Action.CLICK, () ->
-            API.mouseClick(x + plusX, y + plusY));
+        API.mouseClick(x + plusX, y + plusY);
     }
 
     @Override
@@ -114,34 +113,32 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
     }
 
     public void moveWindow(int newX, int newY) {
-        UiLockManager.run(UiLockManager.Action.CLICK, () -> {
-            if (!visible) return;
+        if (!visible || (x == newX && y == newY)) return;
+        UiLockManager.run(UiLockManager.Action.MOVE, () -> {
             API.mouseDown(x + 50, y + 10);
-            API.mouseMove(newX + 50, newY + 10);
-            API.mouseUp(newX + 50, newY + 10);
+            try {
+                API.mouseMove(newX + 50, newY + 10);
+            } finally {
+                API.mouseUp(newX + 50, newY + 10);
+            }
         });
     }
 
     /**
-     * @return true only if already visible & animation finished
+     * @return true if the requested visibility is reached and the animation finished
      */
     public boolean show(boolean value) {
-        if (value == visible && isAnimationDone()) return true;
-        if (!UiLockManager.tryAcquire(UiLockManager.Action.VISIBILITY, animationTime())) return false;
-        showInternal(value);
-        return false;
-    }
-
-    private void showInternal(boolean value) {
-        if (!trySetShowing(value)) return;
+        if (value == visible) return isAnimationDone();
+        if (!trySetShowing(value)) return false;
 
         if (minimizable && toggleVisibility())
-            return;
+            return false;
         // closable windows can only be closed
         if (!value && closable && close())
-            return;
+            return false;
 
         legacyToggle(value);
+        return false;
     }
 
     // without checking #isAnimationDone()
@@ -176,7 +173,8 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
      * @return If action should be taken to change the visibility status
      */
     public boolean trySetShowing(boolean value) {
-        if (value != visible && isAnimationDone()) {
+        if (value != visible && isAnimationDone()
+                && UiLockManager.tryAcquire(UiLockManager.Action.VISIBILITY, animationTime())) {
             time = System.currentTimeMillis();
             return true;
         }
