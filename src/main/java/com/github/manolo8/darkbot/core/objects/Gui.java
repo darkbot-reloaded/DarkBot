@@ -1,6 +1,7 @@
 package com.github.manolo8.darkbot.core.objects;
 
 import com.github.manolo8.darkbot.core.api.Capability;
+import com.github.manolo8.darkbot.core.manager.UiLockManager;
 import com.github.manolo8.darkbot.core.objects.swf.FlashListLong;
 import com.github.manolo8.darkbot.utils.Offsets;
 import eu.darkbot.api.API;
@@ -112,24 +113,32 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
     }
 
     public void moveWindow(int newX, int newY) {
-        API.mouseDown(x + 50, y + 10);
-        API.mouseMove(newX + 50, newY + 10);
-        API.mouseUp(newX + 50, newY + 10);
+        if (!visible || (x == newX && y == newY)) return;
+        UiLockManager.run(UiLockManager.Action.MOVE, () -> {
+            API.mouseDown(x + 50, y + 10);
+            try {
+                API.mouseMove(newX + 50, newY + 10);
+            } finally {
+                API.mouseUp(newX + 50, newY + 10);
+            }
+        });
     }
 
+    /**
+     * @return true if the requested visibility is reached and the animation finished
+     */
     public boolean show(boolean value) {
-        if (trySetShowing(value)) {
-            // visibility state != value
-            if (minimizable && toggleVisibility())
-                return false;
-            // closable windows can only be closed, but for now we are going to redirect to legacyToggle
-            if (!value && closable && close())
-                return false;
+        if (value == visible) return isAnimationDone();
+        if (!trySetShowing(value)) return false;
 
-            legacyToggle(value);
+        if (minimizable && toggleVisibility())
             return false;
-        }
-        return value == visible && isAnimationDone();
+        // closable windows can only be closed
+        if (!value && closable && close())
+            return false;
+
+        legacyToggle(value);
+        return false;
     }
 
     // without checking #isAnimationDone()
@@ -164,7 +173,8 @@ public class Gui extends SpriteObject implements API, eu.darkbot.api.game.other.
      * @return If action should be taken to change the visibility status
      */
     public boolean trySetShowing(boolean value) {
-        if (value != visible && isAnimationDone()) {
+        if (value != visible && isAnimationDone()
+                && UiLockManager.tryAcquire(UiLockManager.Action.VISIBILITY, animationTime())) {
             time = System.currentTimeMillis();
             return true;
         }

@@ -2,6 +2,7 @@ package com.github.manolo8.darkbot.extensions.features;
 
 import com.github.manolo8.darkbot.Main;
 import com.github.manolo8.darkbot.config.ConfigHandler;
+import com.github.manolo8.darkbot.core.manager.UiLockManager;
 import com.github.manolo8.darkbot.extensions.plugins.IssueHandler;
 import com.github.manolo8.darkbot.extensions.plugins.Plugin;
 import com.github.manolo8.darkbot.extensions.plugins.PluginHandler;
@@ -56,7 +57,10 @@ public class FeatureRegistry implements PluginListener, ExtensionsAPI {
                 .stream()
                 .map(FeatureDefinition::getInstance)
                 .filter(Objects::nonNull)
-                .forEach(featureLoader::unloadFeature);
+                .forEach(feature -> {
+                    UiLockManager.forgetFeature(feature);
+                    featureLoader.unloadFeature(feature);
+                });
         FEATURES_BY_ID.clear();
         registryHandler.getNativeFeatures().forEach(this::registerNativeFeature);
         registryHandler.update();
@@ -98,6 +102,7 @@ public class FeatureRegistry implements PluginListener, ExtensionsAPI {
                 registryHandler.update();
                 Object instance = def.getInstance();
                 if (instance != null && !def.canLoad()) {
+                    UiLockManager.forgetFeature(instance);
                     featureLoader.unloadFeature(instance);
                     def.setInstance(null);
                 }
