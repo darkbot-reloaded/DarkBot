@@ -42,7 +42,8 @@ public class TanosAdapter extends GameAPIImpl<
                 Capability.DIRECT_POST_ACTIONS,
                 Capability.DIRECT_REFINE,
                 Capability.DIRECT_USE_ITEM,
-                Capability.DIRECT_CALL_METHOD);
+                Capability.DIRECT_CALL_METHOD,
+                Capability.DIRECT_LIMIT_FPS);
     }
 
     @Override
@@ -146,6 +147,11 @@ public class TanosAdapter extends GameAPIImpl<
         @Override
         public int checkMethodSignature(long obj, int methodIdx, boolean includeMethodName, String signature) {
             return tanos.checkMethodSignature(obj, methodIdx, includeMethodName, signature);
+        }
+
+        @Override
+        public void setMaxFps(int maxFps) {
+            tanos.setMaxFps(maxFps);
         }
 
     }

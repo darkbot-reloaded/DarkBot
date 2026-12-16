@@ -15,6 +15,8 @@ public class DarkTanos implements GameAPI.Window, GameAPI.Handler, GameAPI.Memor
     public native void    setVisible(boolean visible);
     // When enabled browser is further hidden, lowering CPU usage, but doesn't work on all systems
     public native void    setMinimized(boolean visible);
+    // Frame rate limit of the game, 0: none. While the window is hidden the library lowers it further
+    public native void    setMaxFps(int maxFps);
     public native void    reload();
     public native boolean isValid();
     public native long    getMemoryUsage();
