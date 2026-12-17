@@ -1,13 +1,11 @@
 package eu.darkbot.api;
 
 import com.github.manolo8.darkbot.core.api.GameAPI;
-import com.github.manolo8.darkbot.utils.LibSetup;
 import com.github.manolo8.darkbot.utils.LibUtils;
 
 public class DarkTanos implements GameAPI.Window, GameAPI.Handler, GameAPI.Memory, GameAPI.Interaction, API.Singleton {
 
     static {
-        LibSetup.downloadLib("libdo_lib.so");
         LibUtils.loadLibrary("DarkTanos");
     }
 
@@ -17,10 +15,15 @@ public class DarkTanos implements GameAPI.Window, GameAPI.Handler, GameAPI.Memor
     public native void    setVisible(boolean visible);
     // When enabled browser is further hidden, lowering CPU usage, but doesn't work on all systems
     public native void    setMinimized(boolean visible);
+    // Frame rate limit of the game, 0: none. While the window is hidden the library lowers it further
+    public native void    setMaxFps(int maxFps);
     public native void    reload();
     public native boolean isValid();
     public native long    getMemoryUsage();
+    public native double  getCpuUsage();
     public native int     getVersion();
+    // Show red marker on the screen where the mouse cursor is, when enabled
+    public native void setCursorMarker(boolean enable);
 
     public native void keyClick  (int keyCode);
     public native void sendText  (String text);
@@ -29,6 +32,9 @@ public class DarkTanos implements GameAPI.Window, GameAPI.Handler, GameAPI.Memor
     public native void mouseDown (int x, int y);
     public native void mouseUp   (int x, int y);
     public native void mouseClick(int x, int y);
+
+    public native void postActions(long... actions);
+    public native void pasteText(String text, long... actions);
 
     public native int     readInt    (long address);
     public native long    readLong   (long address);
