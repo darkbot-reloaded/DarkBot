@@ -143,19 +143,31 @@ public class StarBuilder {
         return this;
     }
 
+    /**
+     * Adds an alternative id for an already added gate. It shares the name of the main gate map, which is the one
+     * used for navigation, and the portal to the next wave is considered to lead back to the main gate map.
+     */
+    protected StarBuilder addGGVariant(int id, String name, int type) {
+        addGG(id, name);
+        current.ports.add(new TempPort(-1, -1, type, -1, name));
+        return this;
+    }
+
     public Graph<Map, Portal> build() {
         DirectedPseudograph<Map, Portal> graph = new DirectedPseudograph<>(Portal.class);
-        HashMap<String, Map> mapsByName = new HashMap<>();
+        HashMap<String, Map> mapsByName = new HashMap<>(); // If names are repeated the first one is kept
+        HashMap<TempMap, Map> builtMaps = new HashMap<>();
         for (TempMap tmpMap : maps) {
             Map map = new Map(tmpMap.id, tmpMap.name, tmpMap.shortName, tmpMap.name.startsWith("4-"), tmpMap.isGG);
-            mapsByName.put(map.name, map);
+            mapsByName.putIfAbsent(map.name, map);
+            builtMaps.put(tmpMap, map);
             graph.addVertex(map);
         }
 
         for (TempMap map : maps) {
             for (TempPort port : map.ports) {
                 Map target = mapsByName.get(port.targetMap);
-                graph.addEdge(mapsByName.get(map.name), target, new Portal(port.type, port.x, port.y, target, port.factionId));
+                graph.addEdge(builtMaps.get(map), target, new Portal(port.type, port.x, port.y, target, port.factionId));
             }
         }
 

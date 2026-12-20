@@ -91,8 +91,14 @@ public class StarManager implements API.Singleton {
                 .addMap(404, "Experiment Zone 2-3", "EZ 2-3").addPortal(1200, 1100, "3-5");
                 // GG
         mapBuild.addGG(51, "GG α").accessBy(2, HOME_MAPS).exitBy(1)
+                .addGGVariant(520, "GG α", 2).exitBy(1)
+                .addGGVariant(521, "GG α", 2).exitBy(1)
                 .addGG(52, "GG β").accessBy(3, HOME_MAPS).exitBy(1)
+                .addGGVariant(522, "GG β", 3).exitBy(1)
+                .addGGVariant(523, "GG β", 3).exitBy(1)
                 .addGG(53, "GG γ").accessBy(4, HOME_MAPS).exitBy(1)
+                .addGGVariant(524, "GG γ", 4).exitBy(1)
+                .addGGVariant(525, "GG γ", 4).exitBy(1)
                 .addGG(54, "GG NC") // New Client GG        (No access)
                 .addGG(55, "GG δ").accessBy(5, HOME_MAPS).exitBy(1)
                 .addGG(56, "GG Orb")// The forgotten gate   (No access)
