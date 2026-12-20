@@ -13,6 +13,7 @@ public class StarBuilder {
 
     private static class TempMap {
         private int id;
+        private int[] aliasIds;
         private String name, shortName;
         private boolean isGG;
         private List<TempPort> ports = new ArrayList<>();
@@ -64,8 +65,8 @@ public class StarBuilder {
     }
 
     private TempMap current;
-    private List<TempMap> maps = new ArrayList<>();
-    private List<GGPort> ggPorts = new ArrayList<>();
+    private final List<TempMap> maps = new ArrayList<>();
+    private final List<GGPort> ggPorts = new ArrayList<>();
 
     protected StarBuilder addMap(int id, String name) {
         return setCurrent(new TempMap(id, name, false));
@@ -101,6 +102,11 @@ public class StarBuilder {
     @SuppressWarnings("SameParameterValue")
     protected StarBuilder addPortal(int x, int y, String targetMap, int factionId) {
         current.ports.add(new TempPort(x, y, -1, factionId, targetMap));
+        return this;
+    }
+
+    protected StarBuilder aliases(int... ids) {
+        current.aliasIds = ids;
         return this;
     }
 
@@ -147,7 +153,7 @@ public class StarBuilder {
         DirectedPseudograph<Map, Portal> graph = new DirectedPseudograph<>(Portal.class);
         HashMap<String, Map> mapsByName = new HashMap<>();
         for (TempMap tmpMap : maps) {
-            Map map = new Map(tmpMap.id, tmpMap.name, tmpMap.shortName, tmpMap.name.startsWith("4-"), tmpMap.isGG);
+            Map map = new Map(tmpMap.id, tmpMap.aliasIds, tmpMap.name, tmpMap.shortName, tmpMap.name.startsWith("4-"), tmpMap.isGG);
             mapsByName.put(map.name, map);
             graph.addVertex(map);
         }

@@ -90,9 +90,9 @@ public class StarManager implements API.Singleton {
                 .addMap(403, "Experiment Zone 2-2", "EZ 2-2").addPortal(1200, 1100, "2-5")
                 .addMap(404, "Experiment Zone 2-3", "EZ 2-3").addPortal(1200, 1100, "3-5");
                 // GG
-        mapBuild.addGG(51, "GG α").accessBy(2, HOME_MAPS).exitBy(1)
-                .addGG(52, "GG β").accessBy(3, HOME_MAPS).exitBy(1)
-                .addGG(53, "GG γ").accessBy(4, HOME_MAPS).exitBy(1)
+        mapBuild.addGG(51, "GG α").aliases(520, 521).accessBy(2, HOME_MAPS).exitBy(1)
+                .addGG(52, "GG β").aliases(522, 523).accessBy(3, HOME_MAPS).exitBy(1)
+                .addGG(53, "GG γ").aliases(524, 525).accessBy(4, HOME_MAPS).exitBy(1)
                 .addGG(54, "GG NC") // New Client GG        (No access)
                 .addGG(55, "GG δ").accessBy(5, HOME_MAPS).exitBy(1)
                 .addGG(56, "GG Orb")// The forgotten gate   (No access)
@@ -151,11 +151,8 @@ public class StarManager implements API.Singleton {
                 .addMap(64, "MMO Invasion", "MMO Inv").addMap(65, "EIC Invasion", "EIC Inv").addMap(66, "VRU Invasion", "VRU Inv")
                 .addMap(67, "MMO Invasion", "MMO Inv").addMap(68, "EIC Invasion", "EIC Inv").addMap(69, "VRU Invasion", "VRU Inv")
                 .addMap(81, "TDM I").addMap(82, "TDM II")
-                .addMap(101, "JP").addMap(102, "JP").addMap(103, "JP").addMap(104, "JP")
-                .addMap(105, "JP").addMap(106, "JP").addMap(107, "JP").addMap(108, "JP")
-                .addMap(109, "JP").addMap(110, "JP").addMap(111, "JP")
-                .addMap(112, "UBA").addMap(113, "UBA").addMap(114, "UBA").addMap(115, "UBA").addMap(116, "UBA")
-                .addMap(117, "UBA").addMap(118, "UBA").addMap(119, "UBA").addMap(120, "UBA").addMap(121, "UBA")
+                .addMap(101, "JP").aliases(102, 103, 104, 105, 106, 107, 108, 109, 110, 111)
+                .addMap(112, "UBA").aliases(113, 114, 115, 116, 117, 118, 119, 120, 121)
                 .addMap(201, "SC-1").addMap(202, "SC-2") // Sector Control
                 .addMap(224, "Custom Tournament", "CT")
                 .addMap(150, "R-Zone 1", "R-Z").addMap(151, "R-Zone 2", "R-Z")
@@ -280,7 +277,7 @@ public class StarManager implements API.Singleton {
     }
 
     public Map byId(int id) {
-        return starSystem.vertexSet().stream().filter(m -> m.id == id).findAny()
+        return starSystem.vertexSet().stream().filter(m -> m.matchesId(id)).findAny()
                 .orElseGet(() -> addMap(new Map(id, "Unknown map " + id, false, false)));
     }
 

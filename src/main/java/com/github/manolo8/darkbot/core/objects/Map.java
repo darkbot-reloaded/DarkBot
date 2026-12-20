@@ -5,22 +5,31 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class Map implements Comparable<Map>, GameMap {
+    private static final int[] EMPTY = new int[0];
 
     public int id;
+    public int[] ids; // alternative IDs for the same map
     public String name, shortName;
     public boolean pvp;
     public boolean gg;
 
     public Map(int id, String name, boolean pvp, boolean gg) {
-        this(id, name, name, pvp, gg);
+        this(id, EMPTY, name, name, pvp, gg);
     }
 
-    public Map(int id, String name, String shortName, boolean pvp, boolean gg) {
+    public Map(int id, int[] ids, String name, String shortName, boolean pvp, boolean gg) {
         this.id = id;
+        this.ids = ids == null ? EMPTY : ids;
         this.name = name;
         this.shortName = shortName;
         this.pvp = pvp;
         this.gg = gg;
+    }
+
+    public boolean matchesId(int id) {
+        if (this.id == id) return true;
+        for (int aliasId : ids) if (aliasId == id) return true;
+        return false;
     }
 
     @Override
