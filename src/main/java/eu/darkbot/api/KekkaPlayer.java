@@ -4,7 +4,7 @@ import com.github.manolo8.darkbot.core.api.GameAPI;
 import com.github.manolo8.darkbot.utils.LibUtils;
 import org.intellij.lang.annotations.Language;
 
-public class KekkaPlayer implements GameAPI.Window, GameAPI.Handler, GameAPI.Memory, GameAPI.Interaction, API.Singleton {
+public class KekkaPlayer implements GameAPI.NativePlayer, API.Singleton {
 
     static {
         LibUtils.loadLibrary("KekkaPlayer");

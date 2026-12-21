@@ -538,6 +538,16 @@ public class GameAPIImpl<
     }
 
     @Override
+    public long callMethodArgs(int index, Object... arguments) {
+        return direct.callMethodArgs(index, arguments);
+    }
+
+    @Override
+    public boolean callMethodAsyncArgs(int index, Object... arguments) {
+        return direct.callMethodAsyncArgs(index, arguments);
+    }
+
+    @Override
     public boolean useItem(Item item) {
         throw new UnsupportedOperationException("useItem not implemented!");
     }

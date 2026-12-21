@@ -146,6 +146,39 @@ public interface GameAPI {
         void mouseClick(int x, int y);
     }
 
+    /**
+     * A native Flash player library: window, handler, memory and interaction in
+     * one object, plus the raw calls into the game that {@link DirectInteraction}
+     * is built from. KekkaPlayer and FlashBridge both implement it with natives
+     * of the same shape, so one adapter serves both.
+     */
+    interface NativePlayer extends Window, Handler, Memory, Interaction {
+        boolean sendNotification(long screenManager, String notification, long... arrayArgs);
+
+        // [pattern] = file(may be empty but not null)
+        void setBlockingPatterns(String... blockingEntryPatterns);
+
+        void refine(long refineUtilAddress, int oreId, int amount);
+        boolean useItem(long screenManager, String check, int methodIdx, long... args);
+
+        int checkMethodSignature(long obj, int methodIdx, boolean includeMethodName, String signature);
+        long callMethodSync(int methodIdx, long... args);
+        boolean callMethod(long screenManager, int methodIdx, long... args);
+        default long callMethodSyncArgs(int methodIdx, Object... args) {
+            throw new UnsupportedOperationException();
+        }
+        default boolean callMethodAsyncArgs(int methodIdx, Object... args) {
+            throw new UnsupportedOperationException();
+        }
+
+        void moveShip(long screenManager, long x, long y, long collectableAdr);
+        void pasteText(String text, long... actions);
+        void postActions(long... actions);
+
+        void normalReload();
+        void setMaxFps(int maxFps);
+    }
+
     interface DirectInteraction extends Base {
         void setMaxFps(int maxFps);
 
@@ -166,6 +199,15 @@ public interface GameAPI {
         }
 
         default boolean callMethodAsync(int index, long... arguments) {
+            throw new UnsupportedOperationException();
+        }
+
+        // arguments[0] is the object (its address); the rest Long/Integer (raw), Double, Boolean, String (made in Flash in the same call) or null
+        default long callMethodArgs(int index, Object... arguments) {
+            throw new UnsupportedOperationException();
+        }
+
+        default boolean callMethodAsyncArgs(int index, Object... arguments) {
             throw new UnsupportedOperationException();
         }
 
