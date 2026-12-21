@@ -33,12 +33,17 @@ public class TanosAdapter extends GameAPIImpl<
                 Capability.LOGIN,
                 Capability.INITIALLY_SHOWN,
                 Capability.CREATE_WINDOW_THREAD,
+                Capability.ALL_KEYBINDS_SUPPORT,
+                Capability.HANDLER_CPU_USAGE,
+                Capability.HANDLER_RAM_USAGE,
                 Capability.DIRECT_ENTITY_SELECT,
                 Capability.DIRECT_MOVE_SHIP,
                 Capability.DIRECT_COLLECT_BOX,
+                Capability.DIRECT_POST_ACTIONS,
                 Capability.DIRECT_REFINE,
                 Capability.DIRECT_USE_ITEM,
-                Capability.DIRECT_CALL_METHOD);
+                Capability.DIRECT_CALL_METHOD,
+                Capability.DIRECT_LIMIT_FPS);
     }
 
     @Override
@@ -54,6 +59,26 @@ public class TanosAdapter extends GameAPIImpl<
         }
 
         return false;
+    }
+
+    @Override
+    public void setCursorMarker(boolean enable) {
+        handler.setCursorMarker(enable);
+    }
+
+    @Override
+    public void postActions(long... actions) {
+        window.postActions(actions);
+    }
+
+    @Override
+    public void pasteText(String text, long... actions) {
+        window.pasteText(text, actions);
+    }
+
+    @Override
+    public String getVersion() {
+        return "Tanos-" + window.getVersion();
     }
 
     public static class DirectInteractionManager extends NoopAPIAdapter.NoOpDirectInteraction
@@ -122,6 +147,11 @@ public class TanosAdapter extends GameAPIImpl<
         @Override
         public int checkMethodSignature(long obj, int methodIdx, boolean includeMethodName, String signature) {
             return tanos.checkMethodSignature(obj, methodIdx, includeMethodName, signature);
+        }
+
+        @Override
+        public void setMaxFps(int maxFps) {
+            tanos.setMaxFps(maxFps);
         }
 
     }
