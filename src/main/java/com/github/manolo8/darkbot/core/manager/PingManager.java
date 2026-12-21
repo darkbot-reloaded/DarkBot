@@ -4,6 +4,7 @@ import com.github.manolo8.darkbot.Main;
 import com.github.manolo8.darkbot.core.BotInstaller;
 import com.github.manolo8.darkbot.core.itf.Manager;
 import com.github.manolo8.darkbot.core.objects.swf.FlashListInt;
+import com.github.manolo8.darkbot.core.utils.ByteUtils;
 import eu.darkbot.api.API;
 import eu.darkbot.util.Timer;
 
@@ -34,8 +35,11 @@ public class PingManager implements Manager, API.Singleton {
         if (pingStatsAddress != 0) updatePing();
         else if (addressSearchTimer.isArmed() && addressSearchTimer.isInactive()) {
             ping = -1;
+            // Other classes also have a static 15000 in this slot (e.g. XenoResonatorSynthesisProxy), and they
+            // can match before PingStats does: check the name, or the ping stays at -1 until the next reload
             this.pingStatsAddress = Main.API.searchClassClosure(closure ->
-                    Main.API.readInt(closure + 48) == PING_INTERVAL);
+                    Main.API.readInt(closure + 48) == PING_INTERVAL
+                            && "PingStats$".equals(ByteUtils.readObjectName(closure)));
         }
     }
 
